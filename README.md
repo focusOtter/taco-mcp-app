@@ -37,9 +37,11 @@ A rendered UI is the obvious part. The reasons Apps matter go deeper:
 
 ## Status
 
-**Built and protocol-verified locally — 2026-12-30.** `npm run build` passes; `scripts/test-mcp-app.mjs` passes all 7 checks against the running server (initialize, tool→UI link, resource MIME type, widget HTML served, structuredContent, order flow, per-user order list), and the production build still answers 401 to a tokenless `/mcp` call.
+**Built, protocol-verified, and deployed — 2026-12-30.** `npm run build` passes; `scripts/test-mcp-app.mjs` passes all 7 checks against the running server (initialize, tool→UI link, resource MIME type, widget HTML served, structuredContent, order flow, per-user order list), and the production build still answers 401 to a tokenless `/mcp` call.
 
-**Not yet done:** deploy to Vercel, register the new `/mcp` URL as its own API in Auth0, and connect it to a host (Muse / MCPJam) for the live in-chat render. That sequence mirrors project #1's playbook below.
+**Live:** https://taco-mcp-app.vercel.app (MCP endpoint: https://taco-mcp-app.vercel.app/mcp). The deployed protected-resource metadata is correct — resource is the `/mcp` URL, authorization server is the `liendo-mcp-demo-apps` tenant, scopes `orders:read`/`orders:write`.
+
+**Not yet done:** register this deployment's `/mcp` URL as its own API in Auth0 (the tenant's existing API covers the project #1 URL), then connect a host (Muse / MCPJam) for the live in-chat render. That sequence mirrors project #1's playbook below.
 
 ## How it works
 

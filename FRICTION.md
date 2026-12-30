@@ -201,3 +201,14 @@ deliverable. Each entry: what happened, what it cost, what changed.*
   as its own Auth0 API (the project #1 playbook), then connect a host
   and see the app render in a real client. Protocol-verified is not
   host-verified — MCPJam or Muse gets the final say.
+- **Deployed the same night (Dec 30).** Vercel project created through
+  the connector, git-linked to this repo in the Focus Otter team, env
+  vars mirrored from the spike (AUTH0_DOMAIN, AUTH0_AUDIENCE for the new
+  /mcp URL, APP_URL). One real friction: the first deployment was
+  created seconds BEFORE the env vars, and Vercel snapshots env per
+  deployment — the live protected-resource metadata came back with an
+  empty resource and `https:///` as the authorization server. A fresh
+  deployment after setting env fixed it; verified live: PRM correct,
+  /mcp 401 without a token, storefront 200. Lesson: env first, deploy
+  second, and always read the PRM back — it tells you exactly what the
+  deployment actually sees.
