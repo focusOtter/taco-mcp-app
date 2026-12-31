@@ -46,6 +46,7 @@ extension is `io.modelcontextprotocol/ui` (stable spec 2026-01-26).
 
 - **Claude** — web, Desktop, and mobile apps (mobile renders in a native WebView, with limits)
 - **ChatGPT** (web) — OpenAI documents ChatGPT as implementing the MCP Apps standard. Caveat: connecting custom MCP servers is a Business / Enterprise / Edu workspace feature, and remote servers only — no mobile rendering.
+- **Grok Bot** — renders app cards inline in chat (per xAI's own MCP docs; shipped Oct 2026). Caveats: the server must be remote HTTP — stdio servers get tools but no cards — and cards are inline-only, no fullscreen.
 - **VS Code** (GitHub Copilot), **Cursor**, **Microsoft 365 Copilot**, **Goose** (desktop), **Glean**, **Google Antigravity**
 - Developer tools: **MCPJam** (where this app was verified), **Postman**, **MCP Inspector**
 
