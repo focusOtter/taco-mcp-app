@@ -35,13 +35,33 @@ A rendered UI is the obvious part. The reasons Apps matter go deeper:
 - **One UI, every host.** The app is served by the server as a resource, so the same menu renders in any Apps-capable host — no per-client frontend builds, no separate deployment or CDN to keep in sync. When the menu changes, the app changes, because they're the same codebase.
 - **The host lends its chrome.** Theme, display mode, and accessibility context come from the host, so the app feels native to wherever it's rendered instead of importing a whole design system of its own.
 
+## Which hosts render MCP Apps
+
+Support is per-host and changes fast; this table is from the official
+[MCP Extension Support Matrix](https://modelcontextprotocol.io/extensions/client-matrix)
+as checked in late December 2026, cross-read against vendor docs. The
+extension is `io.modelcontextprotocol/ui` (stable spec 2026-01-26).
+
+**Render the app (full support):**
+
+- **Claude** — web, Desktop, and mobile apps (mobile renders in a native WebView, with limits)
+- **ChatGPT** (web) — OpenAI documents ChatGPT as implementing the MCP Apps standard. Caveat: connecting custom MCP servers is a Business / Enterprise / Edu workspace feature, and remote servers only — no mobile rendering.
+- **VS Code** (GitHub Copilot), **Cursor**, **Microsoft 365 Copilot**, **Goose** (desktop), **Glean**, **Google Antigravity**
+- Developer tools: **MCPJam** (where this app was verified), **Postman**, **MCP Inspector**
+
+**Partial support:** Kiro, Cherry Studio.
+
+**No rendering — graceful fallback:** Claude Code and other terminal agents ignore `_meta.ui` entirely and consume the tool's text / `structuredContent` instead. Muse does not appear in the official matrix as an MCP Apps host either — in those clients the server works exactly like project #1's: full tools, no UI. That's the designed behavior, not a failure: one server, Apps where the host supports them, clean text everywhere else.
+
 ## Status
 
-**Built, protocol-verified, and deployed — 2026-12-30.** `npm run build` passes; `scripts/test-mcp-app.mjs` passes all 7 checks against the running server (initialize, tool→UI link, resource MIME type, widget HTML served, structuredContent, order flow, per-user order list), and the production build still answers 401 to a tokenless `/mcp` call.
+**Built, verified, and deployed — 2026-12-30.** `npm run build` passes; `scripts/test-mcp-app.mjs` passes all 7 checks against the running server (initialize, tool→UI link, resource MIME type, widget HTML served, structuredContent, order flow, per-user order list), and the production build still answers 401 to a tokenless `/mcp` call.
 
 **Live:** https://taco-mcp-app.vercel.app (MCP endpoint: https://taco-mcp-app.vercel.app/mcp). The deployed protected-resource metadata is correct — resource is the `/mcp` URL, authorization server is the `liendo-mcp-demo-apps` tenant, scopes `orders:read`/`orders:write`.
 
-**Not yet done:** register this deployment's `/mcp` URL as its own API in Auth0 (the tenant's existing API covers the project #1 URL), then connect a host (Muse / MCPJam) for the live in-chat render. That sequence mirrors project #1's playbook below.
+**Auth0 API registered (2026-12-30):** "Taco Móvil MCP App" — identifier is this deployment's `/mcp` URL, RS256 + RFC 9068, permissions `orders:read` + `orders:write`, all apps allowed for user-delegated access, both scopes as default permissions.
+
+**Host-verified in MCPJam (2026-12-30):** connected over OAuth (consent granted for both scopes), `list_tacos` rendered the full menu app in the host, and a test order placed through the app's own UI (TM-1001, $14.25) came back from a direct `list_orders` call keyed to the signed-in user's `sub`. Read, render, and write paths all proven in a real host — see FRICTION.md for the session notes and the one open nit (CSP-violation log entries during widget load, non-blocking).
 
 ## How it works
 

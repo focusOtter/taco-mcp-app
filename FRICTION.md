@@ -1,7 +1,9 @@
-# Friction log — Taco Móvil spike
+# Friction log — Taco Móvil series (spike + MCP App)
 
 *Kept by Edison while building, per the project plan: the workflow retro is a
-deliverable. Each entry: what happened, what it cost, what changed.*
+deliverable. Each entry: what happened, what it cost, what changed. The log
+begins with project #1 (the MCP server spike, Dec 24, 2026) and continues
+into project #2 (this repo, the MCP App) — the history is the series'.*
 
 ## 2026-12-24 — build day
 
@@ -212,3 +214,42 @@ deliverable. Each entry: what happened, what it cost, what changed.*
   /mcp 401 without a token, storefront 200. Lesson: env first, deploy
   second, and always read the PRM back — it tells you exactly what the
   deployment actually sees.
+
+## 2026-12-30 — host verification night
+
+- **Auth0 API for this app: created.** "Taco Móvil MCP App" (internal
+  ID `6b35aaae4eed66c1ce95a797`), identifier
+  `https://taco-mcp-app.vercel.app/mcp`, RS256 + RFC 9068 profile,
+  permissions orders:read + orders:write, Application Access Policy =
+  all apps allowed for user-delegated access, both scopes set as
+  Default Permissions (third-party apps show "2 / 2 permissions
+  granted"). The spike's API was opened as the reference and not
+  modified. The spike-era dashboard traps in the log above applied
+  unchanged: policy fields are finished in the Settings tab after
+  creation, and Default Permissions needs its own save.
+- **Host render: VERIFIED in MCPJam (hosted).** Added the /mcp URL
+  with Authentication "Auto"; the OAuth flow ran against the tenant
+  and the consent screen listed both scopes. `list_tacos` then
+  rendered the actual menu app in the host — all 8 tacos with prices
+  and heat levels, quantity steppers, the tray, and the orders
+  section. Protocol-verified is now host-verified.
+- **Write path verified through the app itself.** Built a tray in the
+  rendered UI (2× Al Pastor Clásico + 1× Baja Fish = $14.25), clicked
+  Place order in the app, got "Order TM-1001 placed — $14.25" in the
+  app, and cross-checked with a direct `list_orders` call: same order,
+  keyed to the signed-in user's sub. The app's writes are the server's
+  writes, under the user's identity — the README's security claims are
+  now demonstrated, not just argued.
+- **Session wrinkle worth knowing for recordings:** when the browser
+  session moved mid-test, the Auth0 login did not carry over and the
+  user had to sign in again (Google). The earlier consent DID persist
+  — no second consent screen. Consent is durable; browser sessions
+  are not.
+- **CSP-violation entries in MCPJam's log during widget load.** A few
+  `csp-violation` entries appeared while the menu widget loaded; the
+  app still rendered fully and ordering worked. Unexplained — either
+  the widget's declared CSP needs a look, or it's emulator noise.
+  Flagged for the production pass; check before calling the CSP story
+  finished in the write-up.
+- **MCPJam naming nit:** the add-server dialog auto-names the server
+  from the URL ("Taco mcp app") with no name field — cosmetic only.
